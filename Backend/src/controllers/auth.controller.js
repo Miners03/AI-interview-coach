@@ -73,7 +73,7 @@ async function loginUserController(req, res) {
             message: "Invalid email or password"
         })
     }
-
+ 
     const isPasswordValid = await bcrypt.compare(password, user.password)
 
     if (!isPasswordValid) {
@@ -111,7 +111,7 @@ async function logoutUserController(req, res) {
     if (token) {
         await tokenBlacklistModel.create({ token })
     }
-
+//cookie se token remove krdiya 
     res.clearCookie("token")
 
     res.status(200).json({

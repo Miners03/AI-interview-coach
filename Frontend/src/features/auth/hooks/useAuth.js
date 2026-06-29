@@ -1,5 +1,5 @@
-import { useContext, useEffect } from "react";
-import { AuthContext } from "../auth.context";
+import { useCallback, useContext, useEffect } from "react";
+import { AuthContext } from "../auth.context.js";
 import { login, register, logout, getMe } from "../services/auth.api";
 
 
@@ -7,6 +7,10 @@ import { login, register, logout, getMe } from "../services/auth.api";
 export const useAuth = () => {
 
     const context = useContext(AuthContext)
+    if (!context) {
+        throw new Error("useAuth must be used within an AuthProvider")
+    }
+
     const { user, setUser, loading, setLoading } = context
 
 
@@ -15,8 +19,8 @@ export const useAuth = () => {
         try {
             const data = await login({ email, password })
             setUser(data.user)
-        } catch (err) {
-
+        } catch (error) {
+            console.error(error)
         } finally {
             setLoading(false)
         }
@@ -27,8 +31,8 @@ export const useAuth = () => {
         try {
             const data = await register({ username, email, password })
             setUser(data.user)
-        } catch (err) {
-
+        } catch (error) {
+            console.error(error)
         } finally {
             setLoading(false)
         }
@@ -37,30 +41,29 @@ export const useAuth = () => {
     const handleLogout = async () => {
         setLoading(true)
         try {
-            const data = await logout()
+            await logout()
             setUser(null)
-        } catch (err) {
-
+        } catch (error) {
+            console.error(error)
         } finally {
             setLoading(false)
         }
     }
 
-    useEffect(() => {
-
-        const getAndSetUser = async () => {
-            try {
-
-                const data = await getMe()
-                setUser(data.user)
-            } catch (err) { } finally {
-                setLoading(false)
-            }
+    const getAndSetUser = useCallback(async () => {
+        try {
+            const data = await getMe()
+            setUser(data.user)
+        } catch {
+            setUser(null)
+        } finally {
+            setLoading(false)
         }
+    }, [ setLoading, setUser ])
 
+    useEffect(() => {
         getAndSetUser()
-
-    }, [])
+    }, [ getAndSetUser ])
 
     return { user, loading, handleRegister, handleLogin, handleLogout }
 }
